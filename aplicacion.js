@@ -2,10 +2,13 @@
 // 1. BASE DE DATOS LOCAL EN MEMORIA (Adaptada a la Matriz de Flujo NEXUS)
 // ============================================================================
 let tareas = [
-    { id: "t-1", titulo: "Actualizar inventario", desc: "Modificar las métricas de hardware de la empresa.", prioridad: "alta", columna: "backlog", fechaFinalizacion: "" },
-    { id: "t-2", titulo: "Maquetar PBF Órbita", desc: "Desarrollar la interfaz táctica para la entrega de la universidad.", prioridad: "media", columna: "diseno", fechaFinalizacion: "" },
-    { id: "t-3", titulo: "Auditoría de Datos", desc: "Verificar que el nodo local no extraiga información sensible.", prioridad: "baja", columna: "validacion", fechaFinalizacion: "" },
-    { id: "t-4", titulo: "Diseño lógico", desc: "Crear el modelo de la base de datos distribuida en papel.", prioridad: "baja", columna: "finalizado", fechaFinalizacion: "2026-06-14" }
+    { id: "t-1", titulo: "Pruebas y validación", desc: "Descripción técnica de la actividad.", prioridad: "baja", columna: "backlog", fechaFinalizacion: "2026-06-20" },
+    { id: "t-2", titulo: "Evaluación y ajuste", desc: "Descripción técnica de la actividad.", prioridad: "baja", columna: "backlog", fechaFinalizacion: "2026-06-22" },
+    { id: "t-3", titulo: "Operación y mantenimiento", desc: "Descripción técnica de la actividad.", prioridad: "baja", columna: "backlog", fechaFinalizacion: "2026-06-25" },
+    { id: "t-4", titulo: "Desarrollo del software", desc: "Descripción técnica de la actividad.", prioridad: "alta", columna: "diseno", fechaFinalizacion: "2026-06-14" },
+    { id: "t-5", titulo: "Investigacion y diseño", desc: "Descripción técnica de la actividad.", prioridad: "media", columna: "validacion", fechaFinalizacion: "2026-06-11" },
+    { id: "t-6", titulo: "Planificacion del proyecto", desc: "Descripción técnica de la actividad.", prioridad: "alta", columna: "finalizado", fechaFinalizacion: "2026-06-04" },
+    { id: "t-7", titulo: "Inicio de proyecto", desc: "Descripción técnica de la actividad.", prioridad: "alta", columna: "finalizado", fechaFinalizacion: "2026-06-06" }
 ];
 
 // Al cargar la página por primera vez, inicializamos el ecosistema táctico
