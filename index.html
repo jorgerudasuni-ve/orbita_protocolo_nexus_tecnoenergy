@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ÓRBITA // Matriz de Planificación Interna</title>
+    <link rel="stylesheet" href="estilos.css">
+    <style>
+        /* Estilos integrados para el Panel Lateral de Edición y sus componentes */
+        .panel-lateral-oculto {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 350px;
+            height: 100%;
+            background-color: #0f172a;
+            border-left: 2px solid #334155;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            padding: 20px;
+            box-sizing: border-box;
+            color: #ffffff;
+        }
+
+        .panel-lateral-activo {
+            right: 0 !important;
+        }
+
+        .encabezado-lateral {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .encabezado-lateral h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #3b82f6;
+        }
+
+        .encabezado-lateral button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .cuerpo-lateral label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .input-edicion, .textarea-edicion, .select-edicion {
+            width: 100%;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            color: #ffffff;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .input-edicion:focus, .textarea-edicion:focus, .select-edicion:focus {
+            border-color: #3b82f6;
+            outline: none;
+        }
+
+        .btn-guardar-tarea {
+            width: 100%;
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-guardar-tarea:hover {
+            background-color: #16a34a;
+        }
+
+        /* Estilos para las tarjetas y las etiquetas de fecha generadas dinámicamente */
+        .tarjeta-tarea {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            cursor: grab;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .tarjeta-tarea:hover {
+            border-color: #475569;
+            transform: translateY(-2px);
+        }
+
+        .btn-eliminar-tarea {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .btn-eliminar-tarea:hover {
+            opacity: 1;
+        }
+
+        .etiqueta-fecha {
+            display: block;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #94a3b8;
+            background-color: #0f172a;
+            padding: 4px 6px;
+            border-radius: 4px;
+            border-left: 3px solid #22c55e;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="barra-superior">
+        <div class="logo" style="letter-spacing: 2px; font-weight: 700;">ÓRBITA // TecnoEnergy</div>
+        <div class="estado-red" id="indicador-red" onclick="alternarModoRed()">
+            <span class="punto-led verde"></span>
+            <span id="texto-red">[ 🟢 MODO: NODO LOCAL ACTIVO ]</span>
+        </div>
+    </header>
+
+    <div class="contenedor-principal">
+        <nav class="menu-lateral">
+            <button class="btn-menu activo" onclick="cambiarPantalla('panel', event)">📊 Panel de Control</button>
+            <button class="btn-menu" onclick="cambiarPantalla('pizarra', event)">📋 Pizarra de Flujos</button>
+            <button class="btn-menu" onclick="cambiarPantalla('usuarios', event)">👥 Directorio de Usuarios</button>
+        </nav>
+
+        <main class="contenido-pantalla">
+            
+            <section id="pantalla-panel" class="vista-pantalla">
+                <h2>Panel de Control General</h2>
+                <p>Estado operativo actual de la infraestructura interna de la empresa.</p>
+                <div class="tarjetas-resumen">
+                    <div class="tarjeta-mini"><h3 id="contador-captura">0</h3><p>Fase de Captura</p></div>
+                    <div class="tarjeta-mini"><h3 id="contador-ejecucion">0</h3><p>En Desarrollo</p></div>
+                    <div class="tarjeta-mini"><h3 id="contador-cierre">0</h3><p>Consolidadas (Órbita Local)</p></div>
+                </div>
+            </section>
+
+            <section id="pantalla-pizarra" class="vista-pantalla oculta">
+                <h2>Pizarra de Flujos // ÓRBITA</h2>
+                
+                <div class="formulario-tarea" style="background: #0f172a; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #334155;">
+                    <h4 style="margin-top:0; color: #3b82f6;">Ingresar Nueva Actividad</h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="text" id="input-titulo" placeholder="Título de la tarea" style="flex: 1; padding: 8px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 4px;">
+                        <input type="text" id="input-desc" placeholder="Descripción técnica" style="flex: 2; padding: 8px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 4px;">
+                        <select id="input-prioridad" style="padding: 8px; background: #1e293b; border: 1px solid #475569; color: white; border-radius: 4px;">
+                            <option value="alta">Prioridad Alta</option>
+                            <option value="media">Prioridad Media</option>
+                            <option value="baja">Prioridad Baja</option>
+                        </select>
+                        <button onclick="crearNuevaTarea()" style="background: #3b82f6; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">+ Añadir</button>
+                    </div>
+                </div>
+
+                <div class="tablero-kanban" style="display: flex; gap: 15px; overflow-x: auto;">
+                    <div class="columna-kanban" id="col-backlog" ondragover="permitirSoltar(event)" ondrop="soltarTarjeta(event, 'backlog')">
+                        <h3>Backlog Creat</h3>
+                    </div>
+                    <div class="columna-kanban" id="col-diseno" ondragover="permitirSoltar(event)" ondrop="soltarTarjeta(event, 'diseno')">
+                        <h3>En Diseño (Nexus)</h3>
+                    </div>
+                    <div class="columna-kanban" id="col-validacion" ondragover="permitirSoltar(event)" ondrop="soltarTarjeta(event, 'validacion')">
+                        <h3>Validación de Soberanía</h3>
+                    </div>
+                    <div class="columna-kanban" id="col-finalizado" ondragover="permitirSoltar(event)" ondrop="soltarTarjeta(event, 'finalizado')">
+                        <h3>Finalizado</h3>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pantalla-usuarios" class="vista-pantalla oculta">
+                <h2>Directorio de Usuarios</h2>
+                <p>Personal autorizado con acceso al almacenamiento del nodo interno de la empresa.</p>
+                <table class="tabla-usuarios">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Rol de Acceso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>001</td>
+                            <td>Supervisor Técnico</td>
+                            <td>Administrador de Nodo</td>
+                        </tr>
+                        <tr>
+                            <td>002</td>
+                            <td>Asistente Operativo</td>
+                            <td>Editor Local</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="panel-lateral" class="panel-lateral-oculto">
+        <div class="encabezado-lateral">
+            <h3>Editar Actividad Operativa</h3>
+            <button onclick="cerrarDetalle()">❌</button>
+        </div>
+        
+        <div class="cuerpo-lateral">
+            <input type="hidden" id="detalle-id">
+
+            <label for="detalle-titulo">Título de la Actividad:</label>
+            <input type="text" id="detalle-titulo" class="input-edicion">
+
+            <label for="detalle-descripcion">Descripción Técnica:</label>
+            <textarea id="detalle-descripcion" class="textarea-edicion" rows="6"></textarea>
+
+            <label for="detalle-prioridad">Prioridad Táctica:</label>
+            <select id="detalle-prioridad" class="select-edicion">
+                <option value="alta">Alta</option>
+                <option value="media">Media</option>
+                <option value="baja">Baja</option>
+            </select>
+
+            <label for="detalle-fecha">Fecha:</label>
+            <input type="date" id="detalle-fecha" class="input-edicion">
+
+            <button class="btn-guardar-tarea" onclick="guardarCambiosTarea()">💾 Guardar Cambios</button>
+        </div>
+    </div>
+
+    <script src="aplicacion.js"></script>
+
+</body>
+</html>
